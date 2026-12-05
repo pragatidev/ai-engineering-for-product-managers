@@ -18,8 +18,8 @@ recorded run in the videos shows what it cost.
 **No key? You can still follow along.** Every run is shown in the lectures, with its real output, so you can learn by
 watching and run it yourself later.
 
-Most of the course uses the small model, `claude-haiku-5-5`. The capstone also runs `claude-sonnet-5-5`, a larger
-model, to compare the two.
+Most of the course uses the small model, `claude-haiku-5-5`. The larger model, `claude-sonnet-5-5`, is used as the
+AI judge and to compare two models.
 
 ## Set up in five steps
 

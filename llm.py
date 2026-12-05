@@ -4,7 +4,7 @@ Every lab and the desk call llm.call(). It gives back what a product manager rea
 the reply, the tokens in and out, the seconds, and (when streaming) the seconds to the first words.
 
 Every call goes to the hosted Claude models with your API key from .env. MODEL_SMALL does almost all the
-work; MODEL_LARGE is used only in the capstone, to compare two models.
+work; MODEL_LARGE is used as the AI judge and to compare two models.
 
 Every call also adds one line to runs/usage_log.jsonl: the model, the tokens and the seconds.
 Your API key is never printed and never written to any file.
