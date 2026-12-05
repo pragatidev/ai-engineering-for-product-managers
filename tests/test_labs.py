@@ -65,7 +65,9 @@ def test_s10_run_eval(fake_llm, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "Acceptance criteria" in out
     saved = json.loads((ROOT / "runs" / "eval_v1_testfake.json").read_text(encoding="utf-8"))
-    assert len(saved["rows"]) == 30
+    assert len(saved["rows"]) == 41
+    assert all("tool_calls" in r and "checks" in r for r in saved["rows"])
+    assert "Pass rate by check" in out
 
 
 def test_s10_compare_runs():

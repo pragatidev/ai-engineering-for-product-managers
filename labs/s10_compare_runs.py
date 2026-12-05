@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from eval.report import pass_rates  # noqa: E402
+from eval.report import check_rates, pass_rates  # noqa: E402
 
 
 def load(version: str, size: str = "small") -> dict:
@@ -41,3 +41,10 @@ if __name__ == "__main__":
         print(f"{kind:<17}{f'{pa} of {ta}':>10}{f'{pb} of {tb}':>10}")
     print(f"{'all rows':<17}{old['summary']['passed']:>5} of {old['summary']['rows']}"
           f"{new['summary']['passed']:>5} of {new['summary']['rows']}")
+    checks_a, checks_b = check_rates(old["rows"]), check_rates(new["rows"])
+    if checks_a or checks_b:
+        print(f"\n{'Check':<17}{a:>10}{b:>10}")
+        for name in dict.fromkeys(list(checks_a) + list(checks_b)):
+            cells = [f"{p} of {t}" if (p, t) != (None, None) else "-"
+                     for p, t in (checks_a.get(name, (None, None)), checks_b.get(name, (None, None)))]
+            print(f"{name:<17}{cells[0]:>10}{cells[1]:>10}")

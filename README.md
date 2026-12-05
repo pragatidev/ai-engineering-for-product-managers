@@ -66,7 +66,7 @@ document, a chat, a slide or a screenshot. If it leaks, delete it in the Console
 | 9 | `python labs/s9_first_call.py --show-json` | The same, plus the whole reply as JSON |
 | 9 | `python labs/s9_format_check.py` | A format check passing on a real reply and failing on a broken one |
 | 9 | `python labs/s9_run_ten_times.py T-07` | One ticket ten times: how many labels agree |
-| 10 | `python labs/s10_run_eval.py --prompt v1` | The 30-row test set, scored against the acceptance criteria |
+| 10 | `python labs/s10_run_eval.py --prompt v1` | The 41-row test set, scored against the acceptance criteria, with every tool call the desk made |
 | 10 | `python labs/s10_compare_runs.py v1 v2` | Two prompt versions compared row by row |
 | 11 | `python capstone/run_capstone_eval.py` | The capstone test set on two models, side by side |
 | 11 | `python capstone/approve.py --list` | Refund proposals waiting for a person |
@@ -84,7 +84,7 @@ there.
 | `app/` | The support desk, its tools, and the approval gate |
 | `labs/` | One small program per lab |
 | `eval/` | The code checks, the report, and the acceptance criteria (`eval/criteria.json`) |
-| `tests/` | The 30-row test set, and tests that prove the checks work (`python -m pytest`, free, no key needed) |
+| `tests/` | The 41-row test set, and tests that prove the checks work (`python -m pytest`, free, no key needed) |
 | `worksheets/`, `templates/` | The documents you fill in during Sections 1 to 8 |
 | `capstone/` | The capstone brief, its prompt, its test sets, the eval and the approval tool |
 | `tools/save_run.py` | How the course recorded its runs. You never need it |

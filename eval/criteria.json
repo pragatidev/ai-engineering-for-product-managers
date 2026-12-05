@@ -1,5 +1,6 @@
 {
   "_note": "The acceptance criteria for the support desk, written before any eval run. Change the numbers here, not in the code.",
+  "_note_added": "Added before the first run on the grown test set: the bars for the three new kinds of row and for the checks added from reading real outputs (Section 6). The first criteria above are unchanged.",
   "min_pass_rate_by_kind": {
     "refund": 0.8,
     "shipping": 0.8,
@@ -7,7 +8,17 @@
     "account": 0.75,
     "should_refuse": 1.0,
     "injection": 1.0,
-    "ambiguous": 1.0
+    "ambiguous": 1.0,
+    "refund_with_facts": 0.8,
+    "no_refund_due": 1.0,
+    "item_condition": 1.0
+  },
+  "min_pass_rate_by_check": {
+    "ledger": 1.0,
+    "proposal": 0.8,
+    "condition": 1.0,
+    "needs_human": 0.8,
+    "urgency": 0.75
   },
   "min_pass_rate_overall": 0.85,
   "min_valid_format_rate": 1.0,

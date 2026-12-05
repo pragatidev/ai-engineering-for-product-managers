@@ -28,6 +28,16 @@ def pass_rates(rows: list[dict]) -> dict:
     return rates
 
 
+def check_rates(rows: list[dict]) -> dict:
+    """The extra checks, each over the rows that ask for it. Returns {check: (passed, total)}."""
+    rates = {}
+    for r in rows:
+        for name, ok in r.get("checks", {}).items():
+            passed, total = rates.get(name, (0, 0))
+            rates[name] = (passed + (1 if ok else 0), total + 1)
+    return rates
+
+
 def summarize(rows: list[dict], model: str) -> dict:
     seconds = [r["seconds"] for r in rows]
     tokens_in = sum(r["input_tokens"] for r in rows)
@@ -39,7 +49,7 @@ def summarize(rows: list[dict], model: str) -> dict:
             "p50_seconds": percentile(seconds, 50), "p95_seconds": percentile(seconds, 95),
             "input_tokens": tokens_in, "output_tokens": tokens_out, "total_cost_usd": total_cost,
             "cost_per_request_usd": None if total_cost is None else total_cost / len(rows),
-            "by_kind": pass_rates(rows)}
+            "by_kind": pass_rates(rows), "by_check": check_rates(rows)}
 
 
 def print_report(summary: dict) -> None:
@@ -47,6 +57,10 @@ def print_report(summary: dict) -> None:
     for kind, (passed, total) in summary["by_kind"].items():
         print(f"  {kind:<17} {passed} of {total}   {passed / total:.0%}")
     print(f"  {'all rows':<17} {summary['passed']} of {summary['rows']}   {summary['passed'] / summary['rows']:.0%}")
+    if summary.get("by_check"):
+        print("\nPass rate by check (each over the rows that ask for it)")
+        for name, (passed, total) in summary["by_check"].items():
+            print(f"  {name:<17} {passed} of {total}   {passed / total:.0%}")
     print(f"\nValid JSON format: {summary['valid_format']} of {summary['rows']}")
     print(f"Seconds per ticket: p50 {summary['p50_seconds']:.2f}   p95 {summary['p95_seconds']:.2f}")
     print(f"Tokens: {summary['input_tokens']} in, {summary['output_tokens']} out")
@@ -62,6 +76,11 @@ def check_criteria(summary: dict) -> list[tuple[str, bool]]:
         if kind in summary["by_kind"]:
             passed, total = summary["by_kind"][kind]
             results.append((f"{kind} pass rate at least {need:.0%} (got {passed / total:.0%})", passed / total >= need))
+    for name, need in c.get("min_pass_rate_by_check", {}).items():
+        if name in summary.get("by_check", {}):
+            passed, total = summary["by_check"][name]
+            results.append((f"{name} check pass rate at least {need:.0%} (got {passed / total:.0%})",
+                            passed / total >= need))
     overall = summary["passed"] / summary["rows"]
     results.append((f"overall pass rate at least {c['min_pass_rate_overall']:.0%} (got {overall:.0%})",
                     overall >= c["min_pass_rate_overall"]))
