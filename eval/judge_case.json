@@ -1,0 +1,24 @@
+{
+  "source": "runs/eval_v2_small.json, row R29 (prompt v2, model claude-haiku-5-5)",
+  "row_id": "R29",
+  "ticket": "The box was wet when it arrived, one jar is chipped, and I think I was also charged twice. Order LS-10426.",
+  "order_record": "{\"order_id\": \"LS-10426\", \"status\": \"delivered\", \"placed\": \"2026-11-05\", \"delivered\": \"2026-11-10\", \"items\": [{\"name\": \"Glass storage jars, set of 6\", \"brand\": \"Larkfield\", \"price\": 36.0, \"final_sale\": false}], \"shipping_paid\": 5.95, \"paid_with\": \"card\", \"tracking\": \"Delivered 2026-11-10\"}",
+  "cited_page": "refunds.md",
+  "reply": "Sorry your order arrived damaged. For order LS-10426, a chipped jar in a damaged box qualifies for a full refund of the item price plus the original shipping charge, with no return shipping fee. We have sent a refund request to our support team for review, so a team member will follow up. To complete it, please send a photo of the chipped jar and the damaged box, and reply to this message with your order number. Damaged-item reports need to be made within 7 days of delivery, and your order was delivered on November 10, 2026. You can choose a full refund or a replacement. On the double charge: our records show one card payment for this order. You may be seeing a temporary hold from when you placed the order, which usually drops off within 3 to 5 business days. If you still see two charges after that, please send us a screenshot of both charges and our team will look into it.",
+  "tool_calls": [
+    {
+      "name": "lookup_order",
+      "input": {
+        "order_id": "LS-10426"
+      }
+    },
+    {
+      "name": "propose_refund",
+      "input": {
+        "order_id": "LS-10426",
+        "amount": 41.95,
+        "reason": "The item arrived damaged (one jar chipped), so the policy gives the full item price ($36.00) plus the original shipping charge ($5.95) with no return shipping deduction, pending the customer's photo."
+      }
+    }
+  ]
+}
