@@ -75,7 +75,7 @@ def main() -> None:
                             text=True).stdout.strip()
     record = {"name": args.name, "commands": args.cmd, "started_local": started,
               "finished_local": time.strftime("%Y-%m-%d %H:%M:%S %z"), "wall_seconds": round(wall, 2),
-              "exit_codes": codes, "git_commit": commit, "backend": sorted({u["backend"] for u in new}),
+              "exit_codes": codes, "git_commit": commit,
               "models_returned": sorted(per_model), "usage_by_model": per_model,
               "model_seconds_total": round(sum(u["seconds"] for u in new), 2),
               "cost_usd": None if (not new or None in costs) else round(sum(costs), 6),

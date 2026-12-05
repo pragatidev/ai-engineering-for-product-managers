@@ -17,7 +17,7 @@ def load_prices() -> list[dict]:
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
-    """Dollars for these tokens, or None when prices.md has no price for the model (a local model)."""
+    """Dollars for these tokens, or None when prices.md has no price for the model."""
     for row in load_prices():
         if row["model"] == model and (row["up_to"] is None or input_tokens <= row["up_to"]):
             return (input_tokens * row["input"] + output_tokens * row["output"]) / 1_000_000
@@ -27,5 +27,5 @@ def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float | None:
 def money(dollars: float | None) -> str:
     """A dollar amount for the screen. Small amounts keep enough digits to read."""
     if dollars is None:
-        return "no price (local model)"
+        return "no price in prices.md"
     return f"${dollars:.6f}" if dollars < 0.01 else f"${dollars:.4f}"

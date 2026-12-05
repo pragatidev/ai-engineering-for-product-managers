@@ -17,4 +17,3 @@ Notes from the same page:
   in this course is far below that line.
 - Output tokens include the model's thinking, so they are counted and paid like the words you see.
 - Prompt caching and the Batch API lower these prices. This course does not use them, so they are not listed here.
-- A local model through Ollama has no price per token: you pay for your own computer and electricity instead.

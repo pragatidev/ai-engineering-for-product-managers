@@ -41,13 +41,12 @@ if failed:
 
 import llm  # noqa: E402  (imported here, after the packages are known to be installed)
 
-route = llm.backend()
-line(f"Model route read from .env: {route}", route in ("claude", "local"), "set MODEL_BACKEND to claude or local")
 line(f"Small model read from .env: {llm.model_name('small')}", True)
 line(f"Large model read from .env: {llm.model_name('large')}", True)
-if route == "claude":
-    line("API key found in .env (not shown)", bool(os.getenv("ANTHROPIC_API_KEY", "").strip()),
-         "paste your key after ANTHROPIC_API_KEY= in .env")
+line("API key found in .env (not shown)", bool(os.getenv("ANTHROPIC_API_KEY", "").strip()),
+     "paste your key after ANTHROPIC_API_KEY= in .env")
+if failed:
+    sys.exit("\nFix the lines marked FAIL, then run this check again.")
 
 for size in ["small", "large"]:
     try:

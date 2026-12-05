@@ -9,15 +9,17 @@ sitting, and the first one is about twenty lines.
 **The example customer, Larkfield Supply, is made up.** Its help pages, orders and tickets were written for this
 course (see `larkfield/README.md`).
 
-## Two ways to run the code
+## What you need to run the code
 
-| Route | What you need | What it costs |
-|---|---|---|
-| **Hosted** (`claude`) | A Claude Console account with credit, and an API key | A small amount per run, paid per token. The prices the course used are in `prices.md` |
-| **Local** (`local`) | [Ollama](https://ollama.com) on your computer, with a small model such as `llama3.2:3b` | Nothing per run. It is slower and less accurate, and its speed is your computer's speed |
+**An API key from the Claude Console** (https://platform.claude.com), on an account with a little credit. Every run
+is paid per token, and the runs in this course are small: the prices the course used are in `prices.md`, and each
+recorded run in the videos shows what it cost.
 
-Most of the course uses the small hosted model, `claude-haiku-5-5`. The capstone also runs `claude-sonnet-5-5`, a
-larger model, to compare the two.
+**No key? You can still follow along.** Every run is shown in the lectures, with its real output, so you can learn by
+watching and run it yourself later.
+
+Most of the course uses the small model, `claude-haiku-5-5`. The capstone also runs `claude-sonnet-5-5`, a larger
+model, to compare the two.
 
 ## Set up in five steps
 
@@ -38,9 +40,8 @@ larger model, to compare the two.
    source .venv/bin/activate
    pip install -r requirements.txt
    ```
-4. **Make your settings file.** Copy `.env.sample` to a new file named `.env`. For the hosted route, create an API key
-   in the Claude Console (https://platform.claude.com) and paste it after `ANTHROPIC_API_KEY=`. For the local route,
-   change `MODEL_BACKEND=claude` to `MODEL_BACKEND=local` and leave the key blank.
+4. **Make your settings file.** Copy `.env.sample` to a new file named `.env`. Create an API key in the Claude Console
+   (https://platform.claude.com) and paste it after `ANTHROPIC_API_KEY=`.
 5. **Check it works:**
    ```
    python check_setup.py

@@ -3,9 +3,8 @@
 Every lab and the desk call llm.call(). It gives back what a product manager reads:
 the reply, the tokens in and out, the seconds, and (when streaming) the seconds to the first words.
 
-MODEL_BACKEND in .env picks the route:
-  claude = the hosted Claude models (your API key, a small bill per run)
-  local  = a model on your own computer through Ollama (no key, no bill)
+Every call goes to the hosted Claude models with your API key from .env. MODEL_SMALL does almost all the
+work; MODEL_LARGE is used only in the capstone, to compare two models.
 
 Every call also adds one line to runs/usage_log.jsonl: the model, the tokens and the seconds.
 Your API key is never printed and never written to any file.
@@ -14,7 +13,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -50,33 +48,10 @@ def setting(name: str) -> str:
     return value
 
 
-def backend() -> str:
-    return setting("MODEL_BACKEND").lower()
-
-
 def model_name(size: str = "small") -> str:
-    """The model for this route: size is "small" (almost everything) or "large" (the capstone comparison)."""
-    if backend() == "local":
-        return setting("LOCAL_MODEL_LARGE" if size == "large" else "LOCAL_MODEL_SMALL")
+    """The model to use: size is "small" (almost everything) or "large" (the capstone comparison)."""
     return setting("MODEL_LARGE" if size == "large" else "MODEL_SMALL")
 
-
-def call(prompt: str, text: str, size: str = "small", stream: bool = False,
-         tools: list | None = None, run_tool=None, effort: str = "low", max_tokens: int = 4000) -> Result:
-    """Send the prompt (the instructions) and the text (for example one ticket) to the model.
-
-    tools and run_tool are optional: the model may ask for a tool, and run_tool(name, input) is
-    your own code that decides what really happens and returns the result as text.
-    """
-    if backend() == "local":
-        result = _call_local(prompt, text, size, stream, tools, run_tool, max_tokens)
-    else:
-        result = _call_claude(prompt, text, size, stream, tools, run_tool, effort, max_tokens)
-    _log_usage(result)
-    return result
-
-
-# ---------------------------------------------------------------- the hosted route (Claude)
 
 _client = None
 
@@ -90,7 +65,13 @@ def claude_client():
     return _client
 
 
-def _call_claude(prompt, text, size, stream, tools, run_tool, effort, max_tokens) -> Result:
+def call(prompt: str, text: str, size: str = "small", stream: bool = False,
+         tools: list | None = None, run_tool=None, effort: str = "low", max_tokens: int = 4000) -> Result:
+    """Send the prompt (the instructions) and the text (for example one ticket) to the model.
+
+    tools and run_tool are optional: the model may ask for a tool, and run_tool(name, input) is
+    your own code that decides what really happens and returns the result as text.
+    """
     client = claude_client()
     messages = [{"role": "user", "content": text}]
     start = time.perf_counter()
@@ -125,19 +106,16 @@ def _call_claude(prompt, text, size, stream, tools, run_tool, effort, max_tokens
             results.append({"type": "tool_result", "tool_use_id": ask.id, "content": answer})
         messages.append({"role": "user", "content": results})
     reply = "".join(block.text for block in message.content if block.type == "text")
-    return Result(text=reply, input_tokens=tokens_in, output_tokens=tokens_out,
-                  seconds=time.perf_counter() - start, first_token_seconds=first,
-                  model=message.model, stop_reason=message.stop_reason or "", calls=calls,
-                  tool_calls=trace, raw=message.to_dict())
+    result = Result(text=reply, input_tokens=tokens_in, output_tokens=tokens_out,
+                    seconds=time.perf_counter() - start, first_token_seconds=first,
+                    model=message.model, stop_reason=message.stop_reason or "", calls=calls,
+                    tool_calls=trace, raw=message.to_dict())
+    _log_usage(result)
+    return result
 
 
 def count_tokens(text: str, prompt: str | None = None, size: str = "small") -> int:
-    """How many input tokens the model would read for this text. On the hosted route this is free."""
-    if backend() == "local":
-        body = {"model": model_name(size), "stream": False, "options": {"num_predict": 1},
-                "messages": ([{"role": "system", "content": prompt}] if prompt else [])
-                + [{"role": "user", "content": text}]}
-        return _ollama("/api/chat", body)["prompt_eval_count"]
+    """How many input tokens the model would read for this text. Counting is free."""
     request = dict(model=model_name(size), messages=[{"role": "user", "content": text}])
     if prompt:
         request["system"] = prompt
@@ -146,78 +124,15 @@ def count_tokens(text: str, prompt: str | None = None, size: str = "small") -> i
 
 def model_info(size: str = "small") -> dict:
     """What the provider says about a model: its name and how many tokens fit in its window."""
-    name = model_name(size)
-    if backend() == "local":
-        shown = _ollama("/api/show", {"model": name})
-        window = next((v for k, v in shown.get("model_info", {}).items() if k.endswith("context_length")), None)
-        return {"id": name, "display_name": name, "max_input_tokens": window, "max_tokens": None}
-    m = claude_client().models.retrieve(name)
+    m = claude_client().models.retrieve(model_name(size))
     return {"id": m.id, "display_name": m.display_name, "max_input_tokens": m.max_input_tokens,
             "max_tokens": m.max_tokens}
 
 
-# ---------------------------------------------------------------- the local route (Ollama)
-
-def _ollama(path: str, body: dict, stream: bool = False):
-    url = setting("OLLAMA_URL").rstrip("/") + path
-    request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"),
-                                     headers={"Content-Type": "application/json"})
-    response = urllib.request.urlopen(request, timeout=600)
-    if stream:
-        return response
-    with response:
-        return json.loads(response.read().decode("utf-8"))
-
-
-def _call_local(prompt, text, size, stream, tools, run_tool, max_tokens) -> Result:
-    messages = [{"role": "system", "content": prompt}, {"role": "user", "content": text}]
-    local_tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
-                                                     "parameters": t["input_schema"]}} for t in tools or []]
-    start = time.perf_counter()
-    first = None
-    tokens_in = tokens_out = calls = 0
-    trace = []
-    while True:
-        body = {"model": model_name(size), "messages": messages, "stream": stream,
-                "options": {"num_predict": max_tokens}}
-        if local_tools:
-            body["tools"] = local_tools
-        if stream:
-            content, last = "", {}
-            with _ollama("/api/chat", body, stream=True) as response:
-                for line in response:
-                    if not line.strip():
-                        continue
-                    last = json.loads(line.decode("utf-8"))
-                    piece = last.get("message", {}).get("content", "")
-                    if first is None and piece:
-                        first = time.perf_counter() - start
-                    content += piece
-            data = dict(last, message={"role": "assistant", "content": content})
-        else:
-            data = _ollama("/api/chat", body)
-        calls += 1
-        tokens_in += data.get("prompt_eval_count", 0)
-        tokens_out += data.get("eval_count", 0)
-        asks = data["message"].get("tool_calls") or []
-        if not asks or run_tool is None or calls >= 6:
-            break
-        messages.append(data["message"])
-        for ask in asks:
-            answer = run_tool(ask["function"]["name"], ask["function"]["arguments"])
-            trace.append({"name": ask["function"]["name"], "input": ask["function"]["arguments"], "result": answer})
-            messages.append({"role": "tool", "content": answer, "tool_name": ask["function"]["name"]})
-    return Result(text=data["message"].get("content", ""), input_tokens=tokens_in, output_tokens=tokens_out,
-                  seconds=time.perf_counter() - start, first_token_seconds=first, model=data.get("model", ""),
-                  stop_reason=data.get("done_reason", ""), calls=calls, tool_calls=trace, raw=data)
-
-
-# ---------------------------------------------------------------- the usage log
-
 def _log_usage(result: Result) -> None:
     folder = ROOT / "runs"
     folder.mkdir(exist_ok=True)
-    line = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "backend": backend(), "model": result.model,
+    line = {"time": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": result.model,
             "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
             "calls": result.calls, "seconds": round(result.seconds, 3)}
     with open(folder / "usage_log.jsonl", "a", encoding="utf-8") as f:

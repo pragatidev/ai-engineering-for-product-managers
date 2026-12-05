@@ -111,6 +111,6 @@ def test_prices_and_percentile():
     assert cost_usd("claude-haiku-5-5", 100_000, 0) == pytest.approx(0.01)   # 0.10 per million tokens
     assert cost_usd("claude-haiku-5-5", 200_000, 0) == pytest.approx(0.10)   # over 100,000: 0.50 per million
     assert cost_usd("claude-sonnet-5-5", 0, 1_000_000) == pytest.approx(10.00)
-    assert cost_usd("llama3.2:3b", 1000, 1000) is None
+    assert cost_usd("a-model-not-in-prices-md", 1000, 1000) is None
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95) == 10
     assert percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5
