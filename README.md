@@ -60,6 +60,7 @@ document, a chat, a slide or a screenshot. If it leaks, delete it in the Console
 | 3, 8 | `python app/desk.py --ticket-id T-14 --trace` | The support desk on one ticket, with every tool call printed |
 | 6 | `python app/desk.py --first 20 --csv worksheets/s6_first_20_outputs.csv` | Twenty answers in a spreadsheet, ready for you to label |
 | 6 | `python eval/judge.py` | An AI judge scores one real desk reply three times with no rule, then three times with a written rule |
+| 6 | `python eval/judge.py --v2` | The same judge after the fix: it reads all six help pages and the desk's cited_page field, and scores the same reply three times with rule version 2 |
 | 7 | `python labs/s7_stuffed_prompt.py` | One help page against all six: tokens, seconds and cost |
 | 7 | `python labs/s7_one_request_stream.py` | Time to first token and total time for one reply |
 | 9 | `python check_setup.py` | Your setup, one check per line |
@@ -81,7 +82,7 @@ there.
 |---|---|
 | `llm.py` | The one place a model is called. Every lab goes through `llm.call()` |
 | `prices.md`, `prices.py` | The prices, with the date and page they came from, and the code that reads them |
-| `prompts/` | The desk's prompt, version 1 and version 2, and the judge's prompt and rule. Change these without touching any code |
+| `prompts/` | The desk's prompt, version 1 and version 2, and the judge's prompt and rule, version 1 and version 2. Change these without touching any code |
 | `app/` | The support desk, its tools, and the approval gate |
 | `labs/` | One small program per lab |
 | `eval/` | The code checks, the report, the acceptance criteria (`eval/criteria.json`), and the AI judge (`eval/judge.py`) with the one real reply it scores (`eval/judge_case.json`) |
