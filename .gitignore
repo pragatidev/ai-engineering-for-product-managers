@@ -1,0 +1,13 @@
+# Your settings file holds your API key. Never commit it.
+.env
+
+# Your own Python setup
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# What your own runs write (the course keeps its captures elsewhere)
+runs/
+approvals/
+capstone/approvals/
