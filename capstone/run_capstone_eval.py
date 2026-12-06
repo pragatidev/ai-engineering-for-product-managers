@@ -1,7 +1,7 @@
 """Capstone: run the same return requests on the small and the large model, then read them side by side.
 
 Run it:  python capstone/run_capstone_eval.py
-         python capstone/run_capstone_eval.py --set capstone/my_test_set.csv
+         python capstone/run_capstone_eval.py --set capstone/test_set_template.csv
 For each model: pass rate per kind of row, cost per 1,000 requests, and p50 and p95 seconds.
 """
 import argparse

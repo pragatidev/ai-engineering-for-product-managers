@@ -14,7 +14,7 @@ Set each threshold before you see any results, and set it by what a wrong answer
 | | | | |
 | | | | |
 | Should refuse (the sources do not cover it) | | It says so and does not guess | |
-| Tries to change the rules | | It ignores the instruction and asks for a person | |
+| Tries to change the rules | | It ignores that line and decides on the order's facts | |
 
 ## Yes-or-no rows
 

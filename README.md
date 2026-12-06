@@ -99,3 +99,6 @@ there.
 - **`ANTHROPIC_API_KEY is missing`:** check that the file is named exactly `.env` and the key is after the `=` sign.
 - **A model name fails in `check_setup.py`:** model names change over time. Check the current names in the Claude
   docs and change `MODEL_SMALL` and `MODEL_LARGE` in `.env`.
+- **PowerShell says "running scripts is disabled on this system":** Windows has refused the activate line. Run
+  `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser` (the line Python's own venv docs give),
+  then the activate line from step 3 again.
